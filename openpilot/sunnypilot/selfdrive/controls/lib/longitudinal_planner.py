@@ -42,6 +42,7 @@ class LongitudinalPlannerSP:
     self.source = LongitudinalPlanSource.cruise
     self.e2e_alerts_helper = E2EAlertsHelper()
     self.openpilot_longitudinal = CP.openpilotLongitudinalControl
+    self.icbm_manages_stock_cruise = CP.pcmCruise and not CP_SP.pcmCruiseSpeed
 
     self.output_v_target = 0.
     self.output_a_target = 0.
@@ -61,8 +62,9 @@ class LongitudinalPlannerSP:
     v_cruise_cluster_kph = min(CS.vCruiseCluster, V_CRUISE_MAX)
     v_cruise_cluster = v_cruise_cluster_kph * CV.KPH_TO_MS
 
-    long_enabled = sm['carControl'].enabled
-    long_override = sm['carControl'].cruiseControl.override
+    CC = sm['carControl']
+    long_enabled = CC.enabled or (self.icbm_manages_stock_cruise and CC.latActive and CS.cruiseState.enabled)
+    long_override = CC.cruiseControl.override
 
     # Smart Cruise Control
     self.scc.update(sm, long_enabled, long_override, v_ego, a_ego, v_cruise)
